@@ -1,9 +1,13 @@
 import { Text, View } from "react-native";
 
+import { AppBackground } from "@/components/app-background";
+
 export default function HomeScreen() {
   return (
-    <View className="flex-1 items-center justify-center bg-white">
-      <Text className="text-xl font-semibold text-gray-900">Home</Text>
-    </View>
+    <AppBackground>
+      <View className="flex-1 items-center justify-center">
+        <Text className="text-xl font-semibold text-gray-900">Home</Text>
+      </View>
+    </AppBackground>
   );
 }
