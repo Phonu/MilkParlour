@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 
+import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/lib/supabase";
 
 export default function LoginScreen() {
+  const { bypassLoginForDev } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -11,6 +13,15 @@ export default function LoginScreen() {
 
   async function handleLogin() {
     setError(null);
+
+    if (__DEV__) {
+      // DEV-ONLY shortcut: any non-empty email/password navigates straight to
+      // the tabs without hitting Supabase. Stripped in production (__DEV__ is false).
+      // Remove this block once you want to test real login during development.
+      bypassLoginForDev();
+      return;
+    }
+
     setIsSubmitting(true);
 
     const { error: signInError } = await supabase.auth.signInWithPassword({
@@ -29,7 +40,8 @@ export default function LoginScreen() {
     // which flips the Stack.Protected guard and navigates to (tabs) automatically.
   }
 
-  const canSubmit = email.trim().length > 0 && password.length > 0 && !isSubmitting;
+  const canSubmit =
+    email.trim().length > 0 && password.length > 0 && !isSubmitting;
 
   return (
     <View className="flex-1 justify-center bg-white px-6">

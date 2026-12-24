@@ -12,11 +12,18 @@ import { supabase } from "./supabase";
 interface AuthContextValue {
   session: Session | null;
   isLoading: boolean;
+  isAuthenticated: boolean;
+  /** DEV-ONLY: skips real Supabase validation and marks the user authenticated. No-ops in production (__DEV__ is false). */
+  bypassLoginForDev: () => void;
+  signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue>({
   session: null,
   isLoading: true,
+  isAuthenticated: false,
+  bypassLoginForDev: () => {},
+  signOut: async () => {},
 });
 
 export function useAuth() {
@@ -26,6 +33,7 @@ export function useAuth() {
 export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [devBypass, setDevBypass] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -42,8 +50,29 @@ export function AuthProvider({ children }: PropsWithChildren) {
     return () => subscription.unsubscribe();
   }, []);
 
+  const isAuthenticated = !!session || (__DEV__ && devBypass);
+
+  function bypassLoginForDev() {
+    if (__DEV__) {
+      setDevBypass(true);
+    }
+  }
+
+  async function signOut() {
+    setDevBypass(false);
+    await supabase.auth.signOut();
+  }
+
   return (
-    <AuthContext.Provider value={{ session, isLoading }}>
+    <AuthContext.Provider
+      value={{
+        session,
+        isLoading,
+        isAuthenticated,
+        bypassLoginForDev,
+        signOut,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
