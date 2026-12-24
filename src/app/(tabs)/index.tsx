@@ -1,13 +1,22 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AppBackground } from "@/components/app-background";
+import { Button } from "@/components/Button";
+import { Wordmark } from "@/components/workmark";
 
 export default function HomeScreen() {
   return (
     <AppBackground>
-      <View className="flex-1 items-center justify-center">
-        <Text className="text-xl font-semibold text-gray-900">Home</Text>
-      </View>
+      <SafeAreaView className="flex-1 padding-top-80">
+        <Wordmark />
+        <View className="mt-20 w-[70%] self-center gap-2">
+          <Button title="Add Products" variant="soft" />
+          <Button title="Available Products" variant="soft" />
+          <Button title="Products Pricing" variant="soft" />
+          <Button title="Generate Bill" variant="soft" />
+        </View>
+      </SafeAreaView>
     </AppBackground>
   );
 }
