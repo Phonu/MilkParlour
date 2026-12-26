@@ -8,14 +8,6 @@ export default function TabLayout() {
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="products">
-        <NativeTabs.Trigger.Icon
-          sf={{ default: "shippingbox", selected: "shippingbox.fill" }}
-          md="inventory_2"
-        />
-        <NativeTabs.Trigger.Label>Products</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-
       <NativeTabs.Trigger name="billing">
         <NativeTabs.Trigger.Icon sf="creditcard.fill" md="credit_card" />
         <NativeTabs.Trigger.Label>Billing</NativeTabs.Trigger.Label>

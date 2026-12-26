@@ -2,14 +2,21 @@ import "../../global.css";
 
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
+import { useEffect, useState } from "react";
 
 import { AuthProvider, useAuth } from "@/lib/auth-context";
+import { getDb } from "@/lib/db";
 import { queryClient } from "@/lib/query-client";
 
 function RootNavigator() {
   const { isAuthenticated, isLoading } = useAuth();
+  const [isDbReady, setIsDbReady] = useState(false);
 
-  if (isLoading) {
+  useEffect(() => {
+    getDb().then(() => setIsDbReady(true));
+  }, []);
+
+  if (isLoading || !isDbReady) {
     return null;
   }
 
@@ -21,6 +28,7 @@ function RootNavigator() {
 
       <Stack.Protected guard={isAuthenticated}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="products" />
       </Stack.Protected>
     </Stack>
   );
