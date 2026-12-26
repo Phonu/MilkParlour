@@ -57,6 +57,14 @@ async function runMigrations(db: SQLiteDatabase) {
 
     await db.execAsync("PRAGMA user_version = 2");
   }
+
+  if (version < 3) {
+    await db.execAsync(`
+      ALTER TABLE bills ADD COLUMN customer_name TEXT;
+
+      PRAGMA user_version = 3;
+    `);
+  }
 }
 
 const SEED_PRODUCT_NAMES = [

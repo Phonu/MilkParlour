@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getDb } from "@/lib/db";
 import { productKeys } from "@/hooks/use-products";
@@ -9,21 +9,46 @@ export interface BillItem {
   unitPrice: number;
 }
 
+export interface Bill {
+  id: number;
+  total: number;
+  customer_name: string | null;
+  created_at: string;
+}
+
+export interface BillLineItem {
+  id: number;
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
 export function useCreateBill() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (items: BillItem[]) => {
+    mutationFn: async ({
+      items,
+      customerName,
+    }: {
+      items: BillItem[];
+      customerName: string;
+    }) => {
       const db = await getDb();
       const total = items.reduce(
         (sum, item) => sum + item.quantity * item.unitPrice,
         0,
       );
+      const trimmedCustomerName = customerName.trim() || null;
+
+      let billId = 0;
 
       await db.withTransactionAsync(async () => {
         const bill = await db.runAsync(
-          "INSERT INTO bills (total) VALUES (?)",
+          "INSERT INTO bills (total, customer_name) VALUES (?, ?)",
           total,
+          trimmedCustomerName,
         );
 
         for (const item of items) {
@@ -41,12 +66,43 @@ export function useCreateBill() {
             item.productId,
           );
         }
+
+        billId = bill.lastInsertRowId;
       });
 
-      return total;
+      return { billId, total };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: productKeys.lists() });
     },
+  });
+}
+
+export function useBill(billId: number) {
+  return useQuery({
+    queryKey: ["bills", billId] as const,
+    queryFn: async () => {
+      const db = await getDb();
+
+      const bill = await db.getFirstAsync<Bill>(
+        "SELECT id, total, customer_name, created_at FROM bills WHERE id = ?",
+        billId,
+      );
+      const items = await db.getAllAsync<BillLineItem>(
+        `SELECT bill_items.id as id,
+                products.name as productName,
+                bill_items.quantity as quantity,
+                bill_items.unit_price as unitPrice,
+                bill_items.line_total as lineTotal
+         FROM bill_items
+         JOIN products ON products.id = bill_items.product_id
+         WHERE bill_items.bill_id = ?
+         ORDER BY products.name`,
+        billId,
+      );
+
+      return { bill, items };
+    },
+    enabled: Number.isFinite(billId),
   });
 }

@@ -34,3 +34,20 @@ export function useAddStockEntry() {
     },
   });
 }
+
+export function useResetStock() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async () => {
+      const db = await getDb();
+
+      await db.runAsync(
+        "UPDATE products SET current_stock = 0, updated_at = datetime('now')",
+      );
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+    },
+  });
+}

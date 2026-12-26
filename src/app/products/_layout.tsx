@@ -1,6 +1,8 @@
 import { Stack, useRouter } from "expo-router";
 import { Pressable, Text } from "react-native";
 
+import { ResetStockButton } from "@/components/reset-stock-button";
+
 function HomeBackButton() {
   const router = useRouter();
 
@@ -26,10 +28,19 @@ export default function ProductsLayout() {
         headerLeft: () => <HomeBackButton />,
       }}
     >
-      <Stack.Screen name="add" options={{ title: "Add Products" }} />
+      <Stack.Screen
+        name="add"
+        options={{
+          title: "Add Products",
+          headerRight: () => <ResetStockButton />,
+        }}
+      />
       <Stack.Screen
         name="available"
-        options={{ title: "Available Products" }}
+        options={{
+          title: "Available Products",
+          headerRight: () => <ResetStockButton />,
+        }}
       />
       <Stack.Screen name="pricing" options={{ title: "Products Pricing" }} />
     </Stack>

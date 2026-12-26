@@ -33,7 +33,16 @@
           "resizeMode": "cover"
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-sharing",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow Milk Parlour to save invoice images to your photo gallery.",
+          "savePhotosPermission": "Allow Milk Parlour to save invoice images to your photo gallery.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

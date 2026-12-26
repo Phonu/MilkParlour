@@ -1,5 +1,12 @@
+import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  FlatList,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AppBackground } from "@/components/app-background";
@@ -46,10 +53,11 @@ function CartRow({
 }
 
 export default function BillingScreen() {
+  const router = useRouter();
   const { data: products, isLoading } = useProducts();
   const createBill = useCreateBill();
   const [cart, setCart] = useState<Record<number, number>>({});
-  const [lastTotal, setLastTotal] = useState<number | null>(null);
+  const [customerName, setCustomerName] = useState("");
 
   const total = useMemo(() => {
     if (!products) {
@@ -77,17 +85,33 @@ export default function BillingScreen() {
         unitPrice: product.price,
       }));
 
-    createBill.mutate(items, {
-      onSuccess: (billTotal) => {
-        setCart({});
-        setLastTotal(billTotal);
+    createBill.mutate(
+      { items, customerName },
+      {
+        onSuccess: ({ billId }) => {
+          setCart({});
+          setCustomerName("");
+          router.push(`/invoice/${billId}`);
+        },
       },
-    });
+    );
   }
 
   return (
     <AppBackground>
       <SafeAreaView className="flex-1 px-6 pt-4">
+        <View className="mb-2 items-center justify-center">
+          <Text className="text-4xl font-bold text-milk-navy">Billing</Text>
+        </View>
+        <TextInput
+          className="mb-3 rounded-xl bg-white px-4 py-3 text-base text-milk-navy"
+          placeholder="Customer name"
+          placeholderTextColor="#4A5A82"
+          value={customerName}
+          onChangeText={setCustomerName}
+          returnKeyType="done"
+        />
+
         {isLoading ? (
           <ActivityIndicator className="mt-8" color="#1D3FA8" />
         ) : (
@@ -111,12 +135,6 @@ export default function BillingScreen() {
             }
           />
         )}
-
-        {lastTotal !== null && itemCount === 0 ? (
-          <Text className="mb-2 text-center text-milk-blue">
-            Last bill total: ₹{lastTotal}
-          </Text>
-        ) : null}
 
         <Button
           title={`Generate Bill${itemCount > 0 ? ` (${itemCount})` : ""}`}
