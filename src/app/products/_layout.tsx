@@ -1,22 +1,7 @@
-import { Stack, useRouter } from "expo-router";
-import { Pressable, Text } from "react-native";
+import { Stack } from "expo-router";
 
+import { BackButton } from "@/components/back-button";
 import { ResetStockButton } from "@/components/reset-stock-button";
-
-function HomeBackButton() {
-  const router = useRouter();
-
-  return (
-    <Pressable
-      hitSlop={8}
-      onPress={() => router.back()}
-      accessibilityRole="button"
-      accessibilityLabel="Back to Home"
-    >
-      <Text className="text-base font-medium text-milk-blue">back</Text>
-    </Pressable>
-  );
-}
 
 export default function ProductsLayout() {
   return (
@@ -25,7 +10,8 @@ export default function ProductsLayout() {
         headerStyle: { backgroundColor: "#EAF5FE" },
         headerTintColor: "#1D3FA8",
         headerShadowVisible: false,
-        headerLeft: () => <HomeBackButton />,
+        headerTitleAlign: "center",
+        headerLeft: () => <BackButton accessibilityLabel="Back to Home" />,
       }}
     >
       <Stack.Screen

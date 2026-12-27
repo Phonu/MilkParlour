@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Image, Pressable, Text, TextInput, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { AppBackground } from "@/components/app-background";
 import { useAuth } from "@/lib/auth-context";
@@ -47,77 +48,84 @@ export default function LoginScreen() {
 
   return (
     <AppBackground>
-      <View className="flex-1 justify-center px-6">
-        <View className="items-center">
-          <Image
-            source={require("@/assets/images/splash-icon.png")}
-            className="h-44 w-44"
-            resizeMode="contain"
-          />
-          <Text className="mt-2 text-lg font-bold italic text-blue-900">
-            Fresh every morning
-          </Text>
-        </View>
-
-        <View className="mt-10 gap-4">
-          <View className="gap-1.5">
-            <Text className="text-sm font-semibold text-gray-900">Email</Text>
-            <TextInput
-              className="rounded-xl border border-gray-200 bg-white px-4 py-3.5 text-base text-gray-900"
-              placeholder="Email"
-              placeholderTextColor="#9ca3af"
-              autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
-              textContentType="emailAddress"
-              value={email}
-              onChangeText={setEmail}
+      <KeyboardAwareScrollView
+        contentContainerStyle={{ flexGrow: 1 }}
+        keyboardShouldPersistTaps="handled"
+        bottomOffset={24}
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="flex-1 justify-center px-6">
+          <View className="items-center">
+            <Image
+              source={require("@/assets/images/splash-icon.png")}
+              className="h-44 w-44"
+              resizeMode="contain"
             />
+            <Text className="mt-2 text-lg font-bold italic text-blue-900">
+              Fresh every morning
+            </Text>
           </View>
 
-          <View className="gap-1.5">
-            <Text className="text-sm font-semibold text-gray-900">
-              Password
-            </Text>
-            <View className="flex-row items-center rounded-xl border border-gray-200 bg-white pr-4">
+          <View className="mt-10 gap-4">
+            <View className="gap-1.5">
+              <Text className="text-sm font-semibold text-gray-900">Email</Text>
               <TextInput
-                className="flex-1 px-4 py-3.5 text-base text-gray-900"
-                placeholder="Password"
+                className="rounded-xl border border-gray-200 bg-white px-4 py-3.5 text-base text-gray-900"
+                placeholder="Email"
                 placeholderTextColor="#9ca3af"
-                secureTextEntry={!isPasswordVisible}
                 autoCapitalize="none"
-                autoComplete="password"
-                textContentType="password"
-                value={password}
-                onChangeText={setPassword}
+                autoComplete="email"
+                keyboardType="email-address"
+                textContentType="emailAddress"
+                value={email}
+                onChangeText={setEmail}
               />
-              <Pressable onPress={() => setIsPasswordVisible((v) => !v)}>
-                <Text className="text-sm font-medium text-blue-900">
-                  {isPasswordVisible ? "Hide" : "Show"}
-                </Text>
-              </Pressable>
             </View>
-          </View>
 
-          <Text className="text-right text-sm font-medium text-blue-900">
-            Forgot password?
-          </Text>
+            <View className="gap-1.5">
+              <Text className="text-sm font-semibold text-gray-900">
+                Password
+              </Text>
+              <View className="flex-row items-center rounded-xl border border-gray-200 bg-white pr-4">
+                <TextInput
+                  className="flex-1 px-4 py-3.5 text-base text-gray-900"
+                  placeholder="Password"
+                  placeholderTextColor="#9ca3af"
+                  secureTextEntry={!isPasswordVisible}
+                  autoCapitalize="none"
+                  autoComplete="password"
+                  textContentType="password"
+                  value={password}
+                  onChangeText={setPassword}
+                />
+                <Pressable onPress={() => setIsPasswordVisible((v) => !v)}>
+                  <Text className="text-sm font-medium text-blue-900">
+                    {isPasswordVisible ? "Hide" : "Show"}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
 
-          {error ? (
-            <Text className="text-sm font-medium text-red-600">{error}</Text>
-          ) : null}
-
-          <Pressable
-            className="mt-2 items-center rounded-xl bg-blue-900 py-4 disabled:opacity-50"
-            disabled={!canSubmit}
-            onPress={handleLogin}
-          >
-            <Text className="text-base font-semibold text-white">
-              {isSubmitting ? "Logging in..." : "Log in"}
+            <Text className="text-right text-sm font-medium text-blue-900">
+              Forgot password?
             </Text>
-          </Pressable>
+
+            {error ? (
+              <Text className="text-sm font-medium text-red-600">{error}</Text>
+            ) : null}
+
+            <Pressable
+              className="mt-2 items-center rounded-xl bg-blue-900 py-4 disabled:opacity-50"
+              disabled={!canSubmit}
+              onPress={handleLogin}
+            >
+              <Text className="text-base font-semibold text-white">
+                {isSubmitting ? "Logging in..." : "Log in"}
+              </Text>
+            </Pressable>
+          </View>
         </View>
-      </View>
+      </KeyboardAwareScrollView>
     </AppBackground>
   );
 }

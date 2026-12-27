@@ -68,20 +68,20 @@ async function runMigrations(db: SQLiteDatabase) {
 }
 
 const SEED_PRODUCT_NAMES = [
-  "Shakti 500ml",
+  "Shakti 500 ml",
   "Shakti 1 L",
   "Shakti 6 L",
-  "Tazza 500ml",
+  "Tazza 500 ml",
   "Tazza 1 L",
   "Tazza 6 L",
-  "Dahi 400 g",
+  "Dahi 400 gm",
   "Dahi 1 kg",
-  "Cup Dahi 85 g",
-  "Cup Dahi 200 g",
-  "Cup Dahi 400 g",
+  "Cup Dahi 85 gm",
+  "Cup Dahi 200 gm",
+  "Cup Dahi 400 gm",
   "Misti Dahi 400 gm",
   "Lassi 180 ml",
-  "Paneer 200 g",
+  "Paneer 200 gm",
   "Paneer 1 kg",
 ];
 

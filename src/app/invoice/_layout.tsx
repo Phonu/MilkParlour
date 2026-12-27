@@ -1,20 +1,6 @@
-import { Stack, useRouter } from "expo-router";
-import { Pressable, Text } from "react-native";
+import { Stack } from "expo-router";
 
-function HomeBackButton() {
-  const router = useRouter();
-
-  return (
-    <Pressable
-      hitSlop={8}
-      onPress={() => router.back()}
-      accessibilityRole="button"
-      accessibilityLabel="Back to Billing"
-    >
-      <Text className="text-base font-medium text-milk-blue">back</Text>
-    </Pressable>
-  );
-}
+import { BackButton } from "@/components/back-button";
 
 export default function InvoiceLayout() {
   return (
@@ -23,7 +9,8 @@ export default function InvoiceLayout() {
         headerStyle: { backgroundColor: "#EAF5FE" },
         headerTintColor: "#1D3FA8",
         headerShadowVisible: false,
-        headerLeft: () => <HomeBackButton />,
+        headerTitleAlign: "center",
+        headerLeft: () => <BackButton accessibilityLabel="Back to Billing" />,
       }}
     >
       <Stack.Screen name="[billId]" options={{ title: "Invoice" }} />

@@ -22,7 +22,7 @@ export function useProducts() {
     queryFn: async () => {
       const db = await getDb();
 
-      return db.getAllAsync<Product>("SELECT * FROM products ORDER BY name");
+      return db.getAllAsync<Product>("SELECT * FROM products ORDER BY name DESC");
     },
   });
 }

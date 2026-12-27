@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Text,
   TextInput,
@@ -73,7 +74,7 @@ export default function BillingScreen() {
   const itemCount = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
 
   function handleCompleteBill() {
-    if (!products) {
+    if (!products || !customerName.trim()) {
       return;
     }
 
@@ -94,6 +95,25 @@ export default function BillingScreen() {
           router.push(`/invoice/${billId}`);
         },
       },
+    );
+  }
+
+  function confirmGenerateBill() {
+    if (!customerName.trim()) {
+      Alert.alert(
+        "Customer Name Required",
+        "Please enter a customer name before generating the bill.",
+      );
+      return;
+    }
+
+    Alert.alert(
+      "Generate Bill",
+      "Once the bill is generated, stocks will be updated.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Generate", onPress: handleCompleteBill },
+      ],
     );
   }
 
@@ -140,7 +160,7 @@ export default function BillingScreen() {
           title={`Generate Bill${itemCount > 0 ? ` (${itemCount})` : ""}`}
           disabled={itemCount === 0}
           loading={createBill.isPending}
-          onPress={handleCompleteBill}
+          onPress={confirmGenerateBill}
         />
       </SafeAreaView>
     </AppBackground>

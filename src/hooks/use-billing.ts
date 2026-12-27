@@ -97,7 +97,7 @@ export function useBill(billId: number) {
          FROM bill_items
          JOIN products ON products.id = bill_items.product_id
          WHERE bill_items.bill_id = ?
-         ORDER BY products.name`,
+         ORDER BY products.name DESC`,
         billId,
       );
 
