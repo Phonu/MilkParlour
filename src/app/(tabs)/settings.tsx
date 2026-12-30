@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 
 import { AppBackground } from "@/components/app-background";
@@ -8,11 +9,18 @@ export default function SettingsScreen() {
 
   return (
     <AppBackground>
-      <View className="flex-1 items-center justify-center gap-6">
-        <Text className="text-xl font-semibold text-gray-900">Settings</Text>
+      <View className="flex-1 justify-center gap-4 px-6">
+        <Pressable
+          accessibilityRole="button"
+          className="items-center rounded-xl bg-blue-900 py-4 active:opacity-80"
+          onPress={() => router.push("/products/manage")}
+        >
+          <Text className="text-base font-medium text-white">New Product</Text>
+        </Pressable>
 
         <Pressable
-          className="rounded-lg bg-red-600 px-5 py-3"
+          accessibilityRole="button"
+          className="items-center rounded-xl bg-red-600 py-4 active:opacity-80"
           onPress={() => signOut()}
         >
           <Text className="text-base font-medium text-white">Sign out</Text>

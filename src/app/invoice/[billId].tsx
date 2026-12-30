@@ -8,9 +8,41 @@ import ViewShot, { type ViewShotRef } from "react-native-view-shot";
 import { AppBackground } from "@/components/app-background";
 import { Button } from "@/components/Button";
 import { useBill } from "@/hooks/use-billing";
+import { formatDate } from "@/lib/date";
+import { formatMoney, roundMoney } from "@/lib/money";
 
-function formatDate(sqliteDate: string) {
-  return new Date(`${sqliteDate.replace(" ", "T")}Z`).toLocaleString();
+function SummaryRow({
+  label,
+  amount,
+  strong = false,
+}: {
+  label: string;
+  amount: number;
+  strong?: boolean;
+}) {
+  return (
+    <View className="flex-row items-center justify-between">
+      <Text
+        className={
+          strong
+            ? "text-base font-semibold text-milk-navy"
+            : "text-base text-milk-slate"
+        }
+      >
+        {label}
+      </Text>
+      <Text
+        className={
+          strong
+            ? "text-lg font-bold text-milk-blue"
+            : "text-base text-milk-navy"
+        }
+        selectable
+      >
+        {formatMoney(amount)}
+      </Text>
+    </View>
+  );
 }
 
 export default function InvoiceScreen() {
@@ -87,6 +119,11 @@ export default function InvoiceScreen() {
   }
 
   const { bill, items } = data;
+  const previousDue = bill.previous_due ?? 0;
+  // Bills made before dues existed have no payment details and count as paid.
+  const amountPaid = bill.amount_paid ?? bill.total;
+  const balance = roundMoney(previousDue + bill.total - amountPaid);
+  const showDues = previousDue !== 0 || balance !== 0;
 
   return (
     <AppBackground>
@@ -140,13 +177,31 @@ export default function InvoiceScreen() {
             ))}
           </View>
 
-          <View className="flex-row items-center justify-between border-t border-milk-mist pt-3">
-            <Text className="text-base font-semibold text-milk-navy">
-              Total
-            </Text>
-            <Text className="text-lg font-bold text-milk-blue" selectable>
-              ₹{bill.total}
-            </Text>
+          <View className="gap-2 border-t border-milk-mist pt-3">
+            {showDues ? (
+              <>
+                <SummaryRow label="This bill" amount={bill.total} />
+                {previousDue !== 0 ? (
+                  <SummaryRow
+                    label={previousDue > 0 ? "Previous due" : "Previous advance"}
+                    amount={Math.abs(previousDue)}
+                  />
+                ) : null}
+                <SummaryRow
+                  label="Total payable"
+                  amount={Math.max(0, previousDue + bill.total)}
+                  strong
+                />
+                <SummaryRow label="Paid" amount={amountPaid} />
+                <SummaryRow
+                  label={balance < 0 ? "Advance left" : "Balance due"}
+                  amount={Math.abs(balance)}
+                  strong
+                />
+              </>
+            ) : (
+              <SummaryRow label="Total" amount={bill.total} strong />
+            )}
           </View>
         </ViewShot>
 

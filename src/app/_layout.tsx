@@ -30,6 +30,7 @@ function RootNavigator() {
       <Stack.Protected guard={isAuthenticated}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="products" />
+        <Stack.Screen name="customers" />
         <Stack.Screen name="invoice" />
       </Stack.Protected>
     </Stack>

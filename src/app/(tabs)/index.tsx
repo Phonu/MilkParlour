@@ -34,6 +34,11 @@ export default function HomeScreen() {
             variant="soft"
             onPress={() => router.push("/billing")}
           />
+          <Button
+            title="Customers"
+            variant="soft"
+            onPress={() => router.push("/customers")}
+          />
         </View>
       </SafeAreaView>
     </AppBackground>

@@ -10,13 +10,16 @@ import { supabase } from "./supabase";
 
 export const queryClient = new QueryClient({
   defaultOptions: {
+    // Queries and mutations use the on-device database, so they must not pause offline.
     queries: {
+      networkMode: "always",
       staleTime: 1000 * 60 * 5,
       gcTime: 1000 * 60 * 30,
       retry: 2,
       refetchOnReconnect: true,
     },
     mutations: {
+      networkMode: "always",
       retry: 1,
     },
   },

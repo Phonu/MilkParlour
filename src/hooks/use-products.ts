@@ -27,6 +27,57 @@ export function useProducts() {
   });
 }
 
+export function useAddProduct() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (name: string) => {
+      const db = await getDb();
+      const existing = await db.getFirstAsync<{ id: number }>(
+        "SELECT id FROM products WHERE name COLLATE NOCASE = ? LIMIT 1",
+        name,
+      );
+
+      if (existing) {
+        throw new Error("A product with this name already exists.");
+      }
+
+      return db.runAsync("INSERT INTO products (name) VALUES (?)", name);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+    },
+  });
+}
+
+export function useUpdateProductName() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, name }: { id: number; name: string }) => {
+      const db = await getDb();
+      const existing = await db.getFirstAsync<{ id: number }>(
+        "SELECT id FROM products WHERE name COLLATE NOCASE = ? AND id != ? LIMIT 1",
+        name,
+        id,
+      );
+
+      if (existing) {
+        throw new Error("A product with this name already exists.");
+      }
+
+      return db.runAsync(
+        "UPDATE products SET name = ?, updated_at = datetime('now') WHERE id = ?",
+        name,
+        id,
+      );
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+    },
+  });
+}
+
 export function useUpdateProductPrice() {
   const queryClient = useQueryClient();
 

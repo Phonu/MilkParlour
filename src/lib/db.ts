@@ -65,6 +65,38 @@ async function runMigrations(db: SQLiteDatabase) {
       PRAGMA user_version = 3;
     `);
   }
+
+  if (version < 4) {
+    await db.withTransactionAsync(async () => {
+      // Bills made before this version keep customer_id NULL, so they count as
+      // settled. bills.total is always that bill's items only; previous_due and
+      // amount_paid record what the invoice showed when it was issued.
+      await db.execAsync(`
+        CREATE TABLE customers (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+          opening_due REAL NOT NULL DEFAULT 0,
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+
+        CREATE TABLE payments (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          customer_id INTEGER NOT NULL REFERENCES customers(id),
+          bill_id INTEGER REFERENCES bills(id),
+          amount REAL NOT NULL CHECK (amount > 0),
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+
+        CREATE INDEX payments_customer_id ON payments(customer_id);
+
+        ALTER TABLE bills ADD COLUMN customer_id INTEGER REFERENCES customers(id);
+        ALTER TABLE bills ADD COLUMN previous_due REAL;
+        ALTER TABLE bills ADD COLUMN amount_paid REAL;
+
+        PRAGMA user_version = 4;
+      `);
+    });
+  }
 }
 
 const SEED_PRODUCT_NAMES = [

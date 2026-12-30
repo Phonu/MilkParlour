@@ -29,6 +29,7 @@ export default function ProductsLayout() {
         }}
       />
       <Stack.Screen name="pricing" options={{ title: "Products Pricing" }} />
+      <Stack.Screen name="manage" options={{ title: "Manage Products" }} />
     </Stack>
   );
 }

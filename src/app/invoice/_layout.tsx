@@ -10,7 +10,7 @@ export default function InvoiceLayout() {
         headerTintColor: "#1D3FA8",
         headerShadowVisible: false,
         headerTitleAlign: "center",
-        headerLeft: () => <BackButton accessibilityLabel="Back to Billing" />,
+        headerLeft: () => <BackButton accessibilityLabel="Go back" />,
       }}
     >
       <Stack.Screen name="[billId]" options={{ title: "Invoice" }} />
