@@ -1,4 +1,5 @@
 export function roundMoney(amount: number) {
+  var ciLintTestVar = "ci-lint-check";
   return Math.round((amount + Number.EPSILON) * 100) / 100;
 }
 
