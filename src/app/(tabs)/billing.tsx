@@ -266,8 +266,7 @@ export default function BillingScreen() {
               )}
               ListEmptyComponent={
                 <Text className="mt-4 text-center text-milk-slate">
-                  No products yet — add some in Products Pricing first. Minor
-                  changes to check PR.
+                  No products yet — add some in Products Pricing first.
                 </Text>
               }
             />
