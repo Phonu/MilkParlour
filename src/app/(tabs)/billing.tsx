@@ -212,9 +212,7 @@ export default function BillingScreen() {
           `Paid now: ${formatMoney(amountPaid)}`,
           `After this bill: ${formatBalance(remaining)}`,
         ]
-      : [
-          `Walk-in customer, recorded as fully paid: ${formatMoney(total)}`,
-        ];
+      : [`Walk-in customer, recorded as fully paid: ${formatMoney(total)}`];
 
     Alert.alert(
       "Generate Bill",
@@ -268,7 +266,8 @@ export default function BillingScreen() {
               )}
               ListEmptyComponent={
                 <Text className="mt-4 text-center text-milk-slate">
-                  No products yet — add some in Products Pricing first.
+                  No products yet — add some in Products Pricing first. Minor
+                  changes to check PR.
                 </Text>
               }
             />
